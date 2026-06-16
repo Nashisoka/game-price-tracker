@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Mes favoris</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+<nav>
+
+    <h2>Game Price Tracker</h2>
+
+    <ul>
+
+        <li>
+            <a href="/">Accueil</a>
+        </li>
+
+    </ul>
+
+</nav>
+
+<div class="favoris-page">
+<div class="detail-card">
+    <h1 class="page-title">
+        MES FAVORIS
+    </h1>
+
+    {% if favoris %}
+
+    <div class="favoris-grid">
+
+{% for jeu in favoris %}
+
+<div class="favori-card">
+
+    <img src="{{ jeu.image }}">
+
+    <h3>{{ jeu.nom }}</h3>
+
+    <p>{{ jeu.prix }} €</p>
+
+    <a href="/jeu/{{ jeu.id }}"
+       class="btn-details">
+
+       Voir les détails
+
+    </a>
+
+    <a href="/supprimer_favori/{{ jeu.id }}"
+       class="btn-delete">
+
+       Supprimer
+
+    </a>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+{% else %}
+
+<div class="empty-favorites">
+
+    <h2>Aucun favori enregistré</h2>
+
+    <p>
+        Ajoutez des jeux à vos favoris pour les retrouver ici.
+    </p>
+
+    <a href="/" class="btn-details">
+        Retour à l'accueil
+    </a>
+
+</div>
+
+{% endif %}
+
+</div>
+
+</body>
+
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Mes alertes</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="detail-card">
+
+    <h1>MES ALERTES</h1>
+
+    {% if alertes %}
+
+        <div class="offers">
+
+        {% for alerte in alertes %}
+
+           <div class="offer-card">
+
+    <img src="{{ alerte.image }}"
+         class="detail-image">
+
+    <h3>
+        {{ alerte.nom }}
+    </h3>
+<div class="alert-badge">
+    ALERTE ACTIVE
+</div>
+    <p class="offer-price">
+        {{ alerte.prix_actuel }} €
+    </p>
+
+  <div class="target-price">
+    Prix cible : {{ alerte.prix_cible }} €
+</div>
+
+    <a href="/supprimer_alerte/{{ alerte.id }}"
+       class="offer-btn">
+
+        Supprimer
+
+    </a>
+
+</div>
+        {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <p>Aucune alerte enregistrée.</p>
+
+    {% endif %}
+
+    <a href="/" class="back-btn">
+        ← Retour à l'accueil
+    </a>
+
+</div>
+
+</body>
+</html>

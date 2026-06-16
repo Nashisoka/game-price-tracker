@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Détails du jeu</title>
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+   <div class="detail-card">
+    <div class="detail-top">
+
+    <h1>
+{{ nom.replace(' - Complete Edition', '').replace(' - COMPLETE EDITION', '') }}
+</h1>
+<div class="edition-title">
+    <span></span>
+    COMPLETE EDITION
+    <span></span>
+</div>
+<div class="best-offer-box">
+
+    <div class="best-content">
+
+        <span class="best-label">
+            MEILLEURE OFFRE
+        </span>
+
+        <span class="best-price">
+            {{ meilleur_prix.price }} € sur {{ meilleur_prix.store_name }}
+        </span>
+
+    </div>
+
+</div>
+
+<div class="image-container">
+    <img src="{{ image }}" class="detail-image">
+</div>
+
+    <p class="promo">🔥 -{{ reduction }}%</p>
+
+   <p class="prix-actuel">
+    {{ prix }} €
+</p>
+
+<p class="prix-normal">
+    {{ prix_normal }} €
+</p>
+</div>
+<h2 class="offers-title">
+    OFFRES DISPONIBLES
+</h2>
+
+<div class="offers">
+
+{% for deal in deals %}
+
+<div class="offer-card">
+{% if loop.first %}
+<div class="best-deal-badge">
+    ★ MEILLEUR PRIX
+</div>
+{% endif %}
+{% if deal.store_logo %}
+
+<img
+src="{{ deal.store_logo }}"
+class="store-logo">
+
+{% endif %}
+
+<h3 class="store-name">
+    {{ deal.store_name }}
+</h3>
+
+    <p class="offer-price">
+        {{ deal.price }} €
+    </p>
+
+   <a href="{{ deal.url }}"
+   target="_blank"
+   class="offer-btn">
+    Voir l'offre
+</a>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+  <a href="javascript:history.back()"
+   class="back-btn">
+    ← Retour à l'accueil
+</a>
+
+</div>
+<form action="/alerte/{{ id }}" method="POST">
+
+  <div class="alert-box">
+
+    <h3> Alerte de prix</h3>
+
+    <p>
+        Sois averti lorsque le prix descend sous ton objectif.
+    </p>
+
+    <form action="/alerte/{{ id }}" method="POST">
+
+        <input
+            type="number"
+            step="0.01"
+            name="prix_cible"
+            placeholder="Ex : 15.99">
+
+        <button type="submit">
+            Créer une alerte
+        </button>
+
+    </form>
+
+</div>
+<form class="alert-form" action="/alerte/{{ id }}" method="POST">
+</form>
+</body>
+
+
+</html>

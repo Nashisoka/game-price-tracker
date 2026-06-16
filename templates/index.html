@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Price Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body id="body">
+     <nav>
+        <h2 class="logo">
+
+   Game Price Tracker
+
+</h2>
+        <ul>
+          <li>
+<a href="/">
+<i class="fas fa-house"></i>
+Accueil
+</a>
+</li>
+
+<li>
+<a href="/favoris">
+
+<i class="fas fa-heart"></i>
+
+Favoris
+
+<span class="badge">
+{{ nb_favoris }}
+</span>
+
+</a>
+</li>
+
+<li>
+<a href="/alertes">
+
+<i class="fas fa-bell"></i>
+
+Alertes
+
+<span class="badge">
+{{ nb_alertes }}
+</span>
+
+</a>
+</li>
+
+            <li><a href="#promotions">Promotions</a></li>
+            <li><a href="#resultats">Résultats</a></li>
+        </ul>
+    </nav>
+  <div class="hero">
+
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content">
+
+        <h1>
+    Game Price
+    <span class="green">Tracker</span>
+</h1>
+
+        <p>
+            Trouve les meilleurs prix pour tes jeux vidéo
+        </p>
+
+        <form method="GET" class="hero-search">
+
+            <input
+                type="text"
+                name="jeu"
+                value="{{ jeu_recherche or '' }}"
+                placeholder=" Rechercher un jeu...">
+
+             
+                <button type="submit">
+
+                Rechercher
+
+            </button>
+
+        </form>
+          <div class="stats">
+<div class="stat-card">
+<div class="stat-icon">
+    <i class="fa-solid fa-heart"></i>
+</div>
+    <span class="stat-title">
+        Favoris
+    </span>
+
+    <h2>{{ nb_favoris }}</h2>
+
+    <p>Jeux enregistrés</p>
+
+</div>
+
+<div class="stat-card">
+<div class="stat-icon">
+    <i class="fa-solid fa-bell"></i>
+</div>
+    <span class="stat-title">
+        Alertes
+    </span>
+
+    <h2>{{ nb_alertes }}</h2>
+
+    <p>Prix surveillés</p>
+
+</div>
+
+ <div class="stat-card">
+<div class="stat-icon">
+    <i class="fa-solid fa-fire"></i>
+</div>
+    <span class="stat-title">
+        Promotions
+    </span>
+
+    <h2>{{ promotions|length }}</h2>
+
+    <p>Offres disponibles</p>
+
+</div>
+
+</div>
+
+    </div>
+
+</div>
+
+
+    <div class="container">
+        <div class="main-layout">
+           <div class="sidebar">
+
+    <button type="button" class="toggle-filter">
+        Filtres ▼
+    </button>
+
+    <form method="GET" id="filter-content">
+
+        <label>Plateforme</label>
+        <select name="plateforme">
+
+            <option value="">Toutes</option>
+            <option value="steam">Steam</option>
+            <option value="epic">Epic Games</option>
+            <option value="gog">GOG</option>
+
+        </select>
+
+        <label>Genre</label>
+        <select name="genre">
+
+            <option value="">Tous</option>
+            <option value="action">Action</option>
+            <option value="rpg">RPG</option>
+            <option value="strategie">Stratégie</option>
+            <option value="simulation">Simulation</option>
+
+        </select>
+
+        <label>Note minimale</label>
+        <select name="note">
+
+            <option value="">Toutes</option>
+            <option value="4">4+</option>
+            <option value="4.5">4.5+</option>
+
+        </select>
+
+        <label>Tri</label>
+        <select name="tri">
+
+            <option value="prix_croissant">
+                Prix croissant
+            </option>
+
+            <option value="prix_decroissant">
+                Prix décroissant
+            </option>
+
+            <option value="nom">
+                Nom A-Z
+            </option>
+
+        </select>
+
+        <label>Prix maximum</label>
+
+        <input
+            type="number"
+            name="prix_max"
+            value="{{ prix_max or '' }}"
+            placeholder="Prix max">
+
+        <input
+            type="hidden"
+            name="jeu"
+            value="{{ jeu_recherche or '' }}">
+
+        <button type="submit">
+            Appliquer
+        </button>
+
+      <a href="/" class="btn-reset">
+    Réinitialiser
+</a>
+
+    </form>
+
+</div>
+            <div class="content">
+               {% if jeu_recherche %}
+<div class="zone-recherche">
+
+    <h2>{{ nombre }} résultat(s) trouvé(s)</h2>
+
+    <h2>Résultats</h2>
+
+    <div class="resultats">
+
+    </div>
+
+</div>
+
+                {% endif %}
+                {% if resultats %}
+                <div class="section-content">
+                    <div class="resultats">
+                        {% for jeu in resultats %}
+                 <div class="jeu">
+
+    {% if jeu.image %}
+
+<img
+    src="{{ jeu.image }}"
+    alt="{{ jeu.nom }}"
+    onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+
+<div class="no-image">
+    🎮
+    <span>Image indisponible</span>
+</div>
+
+{% else %}
+
+<div class="no-image">
+    🎮
+    <span>Image indisponible</span>
+</div>
+
+{% endif %}
+    <div class="jeu-content">
+
+        <h3>{{ jeu.nom }}</h3>
+
+        <p class="prix-jeu">
+            {{ jeu.prix }} €
+        </p>
+
+        <div class="jeu-actions">
+
+            <a href="/jeu/{{ jeu.id }}"
+               class="btn-details">
+
+               Voir les offres
+
+            </a>
+
+          <a href="/favori/{{ jeu.id }}?retour={{ request.full_path }}"
+               class="btn-heart">
+
+               ❤
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% elif jeu_recherche %}
+                <p class="aucun-resultat">Aucun jeu trouvé pour cette recherche.</p>
+                {% endif %}
+                {% if top_promo %}
+                {% if historique %}
+
+<div class="historique">
+
+    <h3>Recherches récentes</h3>
+
+    {% for recherche in historique %}
+
+        <a href="/?jeu={{ recherche }}">
+            {{ recherche }}
+        </a>
+
+    {% endfor %}
+
+</div>
+
+{% endif %}
+
+<div class="top-promo">
+
+    <h2>Top offre du moment</h2>
+
+    <img src="{{ top_promo.image }}">
+
+    <h3>{{ top_promo.nom }}</h3>
+
+    <p>-{{ top_promo.reduction }}%</p>
+
+    <p>{{ top_promo.prix }} €</p>
+
+</div>
+
+{% endif %}
+                <h2 class="section-toggle">Promotions du moment</h2>
+                <div class="promotions section-content">
+                    {% for jeu in promotions %}
+                    <a href="/?jeu={{ jeu.nom }}" class="promo-link">
+                     <div class="promo-card">
+
+                      <div class="promo-badge">
+                        -{{ jeu.reduction }}%
+                             </div>
+
+                             <img src="{{ jeu.image }}">
+
+                                 <h3>{{ jeu.nom }}</h3>
+
+                                   <p class="promo-price">
+    {{ jeu.prix }} €
+</p>
+
+<p class="promo-old-price">
+    {{ jeu.prix_normal }} €
+</p>
+
+                                    </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                <h2 class="section-toggle">Jeux populaires</h2>
+                <div class="popular-games section-content">
+                    {% for jeu in jeux_populaires %}
+                    <a href="/?jeu={{ jeu.nom }}" class="popular-link">
+                        <div class="popular-card">
+
+    <img src="{{ jeu.image }}">
+
+    <div class="popular-content">
+
+        <h3>{{ jeu.nom }}</h3>
+
+        <p class="popular-note">
+
+            ⭐ {{ jeu.note }}/5
+
+        </p>
+
+        <a href="/?jeu={{ jeu.nom }}"
+           class="popular-btn">
+
+           Voir les offres
+
+        </a>
+
+    </div>
+
+</div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+     <script>
+   const bouton = document.querySelector(".toggle-filter");
+const contenu = document.querySelector("#filter-content");
+
+contenu.style.display = "none";
+
+bouton.addEventListener("click", () => {
+    if (contenu.style.display === "none") {
+        contenu.style.display = "block";
+        bouton.textContent = "Filtres ▲";
+    } else {
+        contenu.style.display = "none";
+        bouton.textContent = "Filtres ▼";
+    }
+});
+</script>
+    <script>
+        const titres = document.querySelectorAll(".section-toggle");
+        titres.forEach(titre => {
+            titre.addEventListener("click", () => {
+                const contenu = titre.nextElementSibling;
+                if (contenu.style.display === "none") {
+                    contenu.style.display = "block";
+                } else {
+                    contenu.style.display = "none";
+                }
+            });
+        });
+    </script>
+    <script>
+
+const recherche =
+document.querySelector(
+'input[name="jeu"]'
+);
+
+const suggestionsDiv =
+document.querySelector(
+"#suggestions"
+);
+
+recherche.addEventListener(
+"keyup",
+async () => {
+
+    const texte =
+    recherche.value;
+
+    if(texte.length < 2){
+
+        suggestionsDiv.innerHTML = "";
+
+        return;
+    }
+
+    const reponse =
+    await fetch(
+    `/suggestions?jeu=${texte}`
+    );
+
+    const data =
+    await reponse.json();
+
+    suggestionsDiv.innerHTML = "";
+
+ data.forEach(nom => {
+
+    const div = document.createElement("div");
+
+    div.className = "suggestion";
+
+    div.textContent = nom;
+
+    div.addEventListener("click", () => {
+
+        recherche.value = nom;
+
+        suggestionsDiv.innerHTML = "";
+
+    });
+
+    suggestionsDiv.appendChild(div);
+
+});
+
+</script>
+
+<script>
+
+const fonds = [
+
+"https://images.unsplash.com/photo-1511512578047-dfb367046420",
+
+"https://images.unsplash.com/photo-1542751371-adc38448a05e",
+
+"https://images.unsplash.com/photo-1493711662062-fa541adb3fc8",
+
+"https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5"
+
+];
+
+const fond =
+
+fonds[
+Math.floor(
+Math.random()*fonds.length
+)
+];
+
+document.querySelector(".hero").style.backgroundImage =
+`
+linear-gradient(
+rgba(0,0,0,0.45),
+rgba(0,0,0,0.65)
+),
+url(${fond})
+`;
+
+</script>
+</body>
+</html>
